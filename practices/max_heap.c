@@ -27,3 +27,23 @@ MaxHeap* insertNode(MaxHeap* heap, int val){
     heap->array[i] = val;
     return heap;
 }
+
+int extractRoot(MaxHeap* heap){
+    int max_val = heap->array[1];
+    int cur = 1, child = 2*cur;
+    int last_val = heap->array[heap->size--];
+
+    while(child <= heap->size){
+        if(heap->array[child] < heap->array[child + 1]){
+            child++;
+        }
+        if(last_val >= heap->array[child]){
+            break;
+        }
+        heap->array[cur] = heap->array[child];
+        cur = child;
+        child = child*2;
+    }
+    heap->array[cur] = last_val;
+    return max_val;
+}
