@@ -15,7 +15,7 @@ MaxHeap* createHeap(int capacity){
     return heap;
 }
 
-MaxHeap* insertNode(MaxHeap* heap, int val){
+void insertNode(MaxHeap* heap, int val){
     heap->size++;
     int i = heap->size;
 
@@ -25,7 +25,6 @@ MaxHeap* insertNode(MaxHeap* heap, int val){
     }
 
     heap->array[i] = val;
-    return heap;
 }
 
 int extractRoot(MaxHeap* heap){
@@ -33,10 +32,12 @@ int extractRoot(MaxHeap* heap){
     int cur = 1, child = 2*cur;
     int last_val = heap->array[heap->size--];
 
+    // run until no children, let cur be the last node
     while(child <= heap->size){
         if(heap->array[child] < heap->array[child + 1]){
             child++;
         }
+        // early exit: when the last node is bigger than the cur(hole)'s both children, let it become their parent
         if(last_val >= heap->array[child]){
             break;
         }
