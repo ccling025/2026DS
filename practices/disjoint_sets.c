@@ -26,7 +26,7 @@ int findRoot(DisjointSets* ds, int val){
 
     ds->parent[i] = findRoot(ds, ds->parent[i]);
 
-    return ds->parent[i];    
+    return ds->parent[i];
 }
 
 void unionSets(DisjointSets* ds, int i, int j){

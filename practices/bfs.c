@@ -27,7 +27,7 @@ bool isEmpty(){
     return front > rear;
 }
 
-void bfs(int start){
+void bfsMatrix(int start){
     visited[start] = true;
     push(start);
 
@@ -88,7 +88,7 @@ void addEdge(Graph* g, int src, int dest){
     g->adj_lists[dest] = node2;
 }
 
-void bfs(Graph* g, int start){
+void bfsList(Graph* g, int start){
     g->visited[start] = true;
     push(start);
 
@@ -96,14 +96,32 @@ void bfs(Graph* g, int start){
         int val = pop();
         Node* temp = g->adj_lists[val];
         while(temp != NULL){
-            if()
-
+            if(!visited[temp->vertex]){
+                visited[temp->vertex] = true;
+                push(temp->vertex);
+            }
             temp = temp->next;
         }
     }
-
+    printf("\n");
 }
 
+// to check whether a graph is connect, iterate through visited array to see if there is any false
+bool isConnectedMat(){
+    bfsMatrix(0);
+    for(int i = 0; i < n; i++){
+        if(!visited[i]) return false;
+    }
+    return true;
+}
+
+bool isConnectedList(Graph* g){
+    bfsList(g, 0);
+    for(int i = 0; i < n; i++){
+        if(!visited[i]) return false;
+    }
+    return true;
+}
 
 int main(){
 
