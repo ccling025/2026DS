@@ -19,7 +19,7 @@ void insertNode(MaxHeap* heap, int val){
     heap->size++;
     int i = heap->size;
 
-    while(i > 1 && val < heap->array[i]){
+    while(i > 1 && val > heap->array[i]){
         heap->array[i] = heap->array[i/2];
         i = i/2;
     }
