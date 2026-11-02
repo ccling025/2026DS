@@ -4,7 +4,7 @@
 
 // Adjacency Matrix
 
-#define MAX_VERTICES 10
+#define MAX_VERTICES 100
 
 int adj_mat[MAX_VERTICES][MAX_VERTICES] = {0};
 bool visited[MAX_VERTICES] = {false};
@@ -86,6 +86,22 @@ void addEdge(Graph* g, int src, int dest){
     Node* node2 = createNode(src);
     node2->next = g->adj_lists[dest];
     g->adj_lists[dest] = node2;
+}
+
+void bfs(Graph* g, int start){
+    g->visited[start] = true;
+    push(start);
+
+    while(!isEmpty()){
+        int val = pop();
+        Node* temp = g->adj_lists[val];
+        while(temp != NULL){
+            if()
+
+            temp = temp->next;
+        }
+    }
+
 }
 
 
