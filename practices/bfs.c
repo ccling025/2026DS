@@ -96,8 +96,8 @@ void bfsList(Graph* g, int start){
         int val = pop();
         Node* temp = g->adj_lists[val];
         while(temp != NULL){
-            if(!visited[temp->vertex]){
-                visited[temp->vertex] = true;
+            if(!g->visited[temp->vertex]){
+                g->visited[temp->vertex] = true;
                 push(temp->vertex);
             }
             temp = temp->next;
