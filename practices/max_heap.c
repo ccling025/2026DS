@@ -11,7 +11,8 @@ MaxHeap* createHeap(int capacity){
     MaxHeap* heap = malloc(sizeof(MaxHeap));
     heap->capacity = capacity;
     heap->size = 0;
-    heap->array = malloc(capacity * sizeof(int));
+    // Index 0 is unused; heap elements occupy indices 1 through capacity.
+    heap->array = malloc((capacity + 1) * sizeof(int));
     return heap;
 }
 
@@ -19,7 +20,7 @@ void insertNode(MaxHeap* heap, int val){
     heap->size++;
     int i = heap->size;
 
-    while(i > 1 && val > heap->array[i]){
+    while(i > 1 && val > heap->array[i/2]){
         heap->array[i] = heap->array[i/2];
         i = i/2;
     }

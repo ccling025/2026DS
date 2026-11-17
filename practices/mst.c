@@ -17,7 +17,7 @@ typedef struct DisjointSets{
 
 DisjointSets* createSets(int n){
     DisjointSets* ds = malloc(sizeof(DisjointSets));
-    int ds->n = n;
+    ds->n = n;
     ds->parent = malloc(n * sizeof(int));
     ds->size = malloc(n * sizeof(int));
     for(int i = 0; i < n; i++){
@@ -45,10 +45,10 @@ void unionSets(DisjointSets* ds, int i, int j){
 }
 
 int compare(const void* a, const void* b){
-    Edge* edgeA = (Edge*)a;
-    Edge* edgeB = (Edge*)b;
-    if(a->weight < b->weight) return -1;
-    else if(a->weight == b->weight) return 0;
+    const Edge* edgeA = (const Edge*)a;
+    const Edge* edgeB = (const Edge*)b;
+    if(edgeA->weight < edgeB->weight) return -1;
+    else if(edgeA->weight == edgeB->weight) return 0;
     else return 1;
     // === return a->weight - b->weight;
 }
@@ -78,7 +78,7 @@ int minCost(Edge edges[], DisjointSets* ds, int n_edges){
     return -1;
 }
 
-// Prim's algorithm
+// Prim's algorithm 
 
 int main(){
 
