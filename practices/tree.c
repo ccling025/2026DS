@@ -25,6 +25,13 @@ void inorderTraversal(Node* root) {
     }
 }
 
+int search(int array[], int start, int end, int val){
+    for(int i = start; i <= end; i++){
+        if(array[i] == val) return i;
+    }
+    return -1;
+}
+
 //build tree from sequences
 
 Node* buildTreePre(int in[], int pre[], int in_start, int in_end, int* pre_index){
@@ -34,13 +41,13 @@ Node* buildTreePre(int in[], int pre[], int in_start, int in_end, int* pre_index
 
     int val = pre[*pre_index];
     (*pre_index)++;
-    Node* root = create_node(val);
+    Node* root = createNode(val);
 
     if(in_start == in_end){
         return root;
     }
 
-    int target_index = search(in, in_start, in_end, root->val);
+    int target_index = search(in, in_start, in_end, root->data);
 
     //left tree
     root->left = buildTreePre(in, pre, in_start, target_index - 1, pre_index);
@@ -59,7 +66,7 @@ Node* buildTreePost(int in[], int post[], int in_start, int in_end, int* post_in
     (*post_index)--;
     Node* root = createNode(val);
 
-    int target_index = search(in, pre, in_start, in_end, root->data);
+    int target_index = search(in, in_start, in_end, root->data);
 
     //build right tree first since it is the reverse of preorder
     root->right = buildTreePost(in, post, target_index + 1, in_end, post_index);
@@ -67,13 +74,6 @@ Node* buildTreePost(int in[], int post[], int in_start, int in_end, int* post_in
     root->left = buildTreePost(in, post, in_start, target_index - 1, post_index);
 
     return root;
-}
-
-int search(int array[], int start, int end, int val){
-    for(int i = start; i <= end; i++){
-        if(array[i] == val) return i;
-    }
-    return -1;
 }
 
 int main(){

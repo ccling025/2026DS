@@ -24,6 +24,7 @@ DisjointSets* createSets(int n){
         ds->parent[i] = i;
         ds->size[i] = 1;
     }
+    return ds;
 }
 
 int findRoot(DisjointSets* ds, int i){

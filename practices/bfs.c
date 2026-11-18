@@ -117,8 +117,8 @@ bool isConnectedMat(){
 
 bool isConnectedList(Graph* g){
     bfsList(g, 0);
-    for(int i = 0; i < n; i++){
-        if(!visited[i]) return false;
+    for(int i = 0; i < g->n; i++){
+        if(!g->visited[i]) return false;
     }
     return true;
 }

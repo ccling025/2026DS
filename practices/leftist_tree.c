@@ -17,10 +17,10 @@ Node* createNode(int val){
     return node;
 }
 
-void swapNode(Node* h1, Node* h2){
-    Node* temp = h1;
-    h1 = h2;
-    h2 = temp;
+void swapNode(Node** h1, Node** h2){
+    Node* temp = *h1;
+    *h1 = *h2;
+    *h2 = temp;
 }
 
 Node* meld(Node* h1, Node* h2){
@@ -36,9 +36,9 @@ Node* meld(Node* h1, Node* h2){
     h1->right = meld(h1->right, h2);
 
     int leftnpl = (h1->left != NULL) ? h1->left->npl : -1;
-    int rightnpl = (h1->right != NULL) ? h2->right->npl : -1;
+    int rightnpl = (h1->right != NULL) ? h1->right->npl : -1;
     if(leftnpl < rightnpl){
-        swapNode(h1->left, h1->right);
+        swapNode(&h1->left, &h1->right);
     }
 
     h1->npl = (h1->right != NULL) ? h1->right->npl + 1 : 0;

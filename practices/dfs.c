@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 typedef struct Node{
     int vertex;
@@ -36,7 +37,7 @@ void dfs(Graph* g, int start){
 
     Node* temp = g->adj_lists[start];
     while(temp != NULL){
-        if(!visited[temp->vertex]){
+        if(!g->visited[temp->vertex]){
             dfs(g, temp->vertex);
         }
         temp = temp->next;

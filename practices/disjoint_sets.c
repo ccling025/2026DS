@@ -9,7 +9,7 @@ typedef struct DisjointSets{
 } DisjointSets;
 
 DisjointSets* createSets(int n){
-    DisjointSets ds = malloc(sizeof(DisjointSets));
+    DisjointSets *ds = malloc(sizeof(DisjointSets));
     ds->n = n;
     ds->parent = malloc((n+1) * sizeof(int));
     ds->size = malloc((n+1) * sizeof(int));
@@ -22,11 +22,11 @@ DisjointSets* createSets(int n){
 }
 
 int findRoot(DisjointSets* ds, int val){
-    if(ds->parent[i] = i) return i;
+    if(ds->parent[val] == val) return val;
 
-    ds->parent[i] = findRoot(ds, ds->parent[i]);
+    ds->parent[val] = findRoot(ds, ds->parent[val]);
 
-    return ds->parent[i];
+    return ds->parent[val];
 }
 
 void unionSets(DisjointSets* ds, int i, int j){

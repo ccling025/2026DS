@@ -35,7 +35,7 @@ int extractRoot(MaxHeap* heap){
 
     // run until no children, let cur be the last node
     while(child <= heap->size){
-        if(heap->array[child] < heap->array[child + 1]){
+        if(child + 1 <= heap->size && heap->array[child] < heap->array[child + 1]){
             child++;
         }
         // early exit: when the last node is bigger than the cur(hole)'s both children, let it become their parent

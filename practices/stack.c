@@ -18,7 +18,7 @@ Stack* createStack(int capacity){
 }
 
 int isFull(Stack* stack){
-    return stack->top_ptr == capacity-1;
+    return stack->top_ptr == stack->capacity-1;
 }
 
 int isEmpty(Stack* stack){
@@ -53,13 +53,13 @@ int isMatch(char* exp){
     int length = strlen(exp);
     Stack* stack = createStack(length);
     for(int i = 0; i < length; i++){
-        if(exp[i] == '{' || exp[i] == '[' || exp[i] == '{'){
+        if(exp[i] == '{' || exp[i] == '[' || exp[i] == '('){
             push(stack, exp[i]);
         }
         else if(exp[i] == '}' || exp[i] == ']' || exp[i] == ')'){
-            if(isEmpty(stack)) return false;
+            if(isEmpty(stack)) return 0;
             char c = pop(stack);
-            if(!isPair(c, exp[i])) return false;
+            if(!isPair(c, exp[i])) return 0;
         }
     }
 
@@ -70,5 +70,5 @@ int isMatch(char* exp){
 int main(){
     char* exp = "{[(a+b)*c+d-e]/(f+g)-(h+j)*k-l)}/(m-n)";
     if(isMatch(exp)) printf("Matched.\n");
-    else prinf("Unmatched.\n");
+    else printf("Unmatched.\n");
 }

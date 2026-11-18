@@ -14,7 +14,7 @@ Node *createNode(int data){
     return node;
 }
 
-void insertAtFront(**Node head, int data){
+void insertAtFront(Node** head, int data){
     Node* node = createNode(data);
     node->next = *head;
     *head = node;
@@ -35,9 +35,10 @@ void insertAtRear(Node** head, int data){
 }
 
 void deleteNode(Node** head, int data){
-    Node* prev;
+    Node* prev = NULL;
     Node* ptr = *head;
-    // case 1: the first one(since we declare a prev, it can't detect this case)
+
+    // case 1: delete the first node
     if(ptr != NULL && ptr->data == data){
         *head = ptr->next;
         return;
@@ -68,5 +69,6 @@ int main(){
     int data = 8;
 
     insertAtFront(&head, data); // & is important like int a = 1, b = 2, swap(&a, &b);
-
+    displayList(&head);
+    return 0;
 }

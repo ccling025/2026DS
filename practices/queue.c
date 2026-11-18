@@ -31,7 +31,7 @@ int isEmpty(Queue* queue){
 
 void push(Queue* queue, int item){
     if(isFull(queue)) return;
-    queue->rear = (queue->rear + 1) % capacity;
+    queue->rear = (queue->rear + 1) % queue->capacity;
     queue->array[queue->rear] = item;
     queue->size++;
 }
@@ -39,7 +39,7 @@ void push(Queue* queue, int item){
 int pop(Queue* queue){
     if(isEmpty(queue)) return -1;
     int item = queue->array[queue->front];
-    queue->front = (queue->front + 1) % capacity;
+    queue->front = (queue->front + 1) % queue->capacity;
     queue->size--;
     return item;
 }
