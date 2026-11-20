@@ -19,6 +19,14 @@ int shiftFoldingHash(int key) {
 /*--- TODO 1: Alternating-sum shift folding from MSD, 3-digit groups.
              Only the final group may have 1–2 digits.
              Compute S = P0 - P1 + P2 - P3 + ...  ---*/
+    int len = strlen(str);
+    for(int i = 0; i < len; i+=3){
+        int val = 0;
+        for(int j = 0; j < 3 && i + j < len; j++){
+            val = val * 10 + (str[i+j] - '0');
+        }
+        S += (i % 2 == 0) ? val : (val*-1);
+    }
 
     return ((S % n) + n) % n;
 }
@@ -38,6 +46,18 @@ void insertKey(int key) {
         If bucket h has an empty slot, insert there.
         Otherwise probe: +i^2 then -i^2 (i = 1,2,...) until found or the probing sequence is exhausted (up to 2 x n - 1 attempts).
         Index normalize with (x + n) % n, where x = (h(k) ± i^2) mod n ---*/
+    int i = 1, sign = 1;
+    while(s == NO_EMPTY_SLOT && i < n){
+        int x = (h + sign*i*i) % n;
+        b = (x + n) % n;
+        s = bucket_first_empty(b);
+        if(sign == -1) i++;
+        sign = -1*sign;
+    }
+
+    if(s != NO_EMPTY_SLOT){
+        hashTable[b][s] = key;
+    }
 
     return;
 }
@@ -51,6 +71,16 @@ int searchKey(int key) {
              Check bucket h. If not found, probe in the same order as insert:
              +i^2 then -i^2. 
              Return the bucket index if found; otherwise return NOT_FOUND. ---*/
+    int i = 1, sign = 1;
+    while(hashTable[b][0] != key && hashTable[b][1] != key){
+        if(i >= n) return NOT_FOUND;
+        int x = (h + sign*i*i) % n;
+        b = (x + n) % n;
+        if(sign == -1) i++;
+        sign = -1*sign;
+    }
+
+    return b;
 
 }
 
