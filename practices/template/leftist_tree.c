@@ -63,5 +63,19 @@ Node* extractMax(Node* root, int* max_output){
 }
 
 int main(){
+    Node* root = NULL;
 
+    root = insertNode(root, 10);
+    root = insertNode(root, 30);
+    root = insertNode(root, 20);
+    root = insertNode(root, 40);
+
+    printf("Extracted values (maximum first):\n");
+    while(root != NULL){
+        int max;
+        root = extractMax(root, &max);
+        printf("%d\n", max);
+    }
+
+    return 0;
 }

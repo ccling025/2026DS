@@ -56,7 +56,7 @@ int compare(const void* a, const void* b){
 
 int minCost(Edge edges[], DisjointSets* ds, int n_edges){
     int n_vertices = ds->n;
-    // int n_edges = sizeof(edges) / sizeof(Edge); !! must calculate outside since edges deacy to a pointer instead of an array !!
+    // int n_edges = sizeof(edges) / sizeof(Edge); !! must calculate outside since edges decay to a pointer instead of an array !!
 
     qsort(edges, n_edges, sizeof(Edge), compare);
 
@@ -79,8 +79,78 @@ int minCost(Edge edges[], DisjointSets* ds, int n_edges){
     return -1;
 }
 
-// Prim's algorithm 
+// Prim's algorithm
+
+int minCostPrim(int** graph, int n){
+    int* key = malloc(n * sizeof(int));
+    int* in_mst = malloc(n * sizeof(int));
+
+    for(int i = 0; i < n; i++){
+        key[i] = 2147483647;
+        in_mst[i] = 0;
+    }
+
+    key[0] = 0;
+    int total_cost = 0;
+
+    for(int count = 0; count < n; count++){
+        int u = -1;
+
+        for(int i = 0; i < n; i++){
+            if(!in_mst[i] && (u == -1 || key[i] < key[u])){
+                u = i;
+            }
+        }
+
+        if(u == -1 || key[u] == 2147483647){
+            return -1;
+        }
+
+        in_mst[u] = 1;
+        total_cost += key[u];
+
+        for(int v = 0; v < n; v++){
+            if(graph[u][v] != 0 && !in_mst[v] && graph[u][v] < key[v]){
+                key[v] = graph[u][v];
+            }
+        }
+    }
+
+    return total_cost;
+}
 
 int main(){
+    // Example graph: 0-1(2), 0-2(4), 1-2(1), 1-3(7), 2-3(3)
 
+    // Kruskal's algorithm
+    int n = 4;
+    Edge edges[] = {
+        {0, 1, 2},
+        {0, 2, 4},
+        {1, 2, 1},
+        {1, 3, 7},
+        {2, 3, 3}
+    };
+
+    DisjointSets* sets = createSets(n);
+    int kruskalCost = minCost(edges, sets, 5);
+    printf("Kruskal MST cost: %d\n", kruskalCost);
+    
+    // Prim's algorithm (0 means no edge)
+    int primGraph[][4] = {
+        {0, 2, 4, 0},
+        {2, 0, 1, 7},
+        {4, 1, 0, 3},
+        {0, 7, 3, 0}
+    };
+
+    int* graph[4];
+    for(int i = 0; i < n; i++){
+        graph[i] = primGraph[i];
+    }
+
+    int primCost = minCostPrim(graph, n);
+    printf("Prim MST cost: %d\n", primCost);
+
+    return 0;
 }

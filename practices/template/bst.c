@@ -55,7 +55,8 @@ Node* deleteNode(Node* root, int data){
     if(cur->left != NULL && cur->right != NULL){
         Node* right_min = findMin(cur->right);
         cur->data = right_min->data;
-        cur->right = deleteNode(cur->right, right_min->data); // replace the right subtree with the one after deletion // can't cur = delete(cur, data) cuz it deletes itself
+        // replace the right subtree with the one after deletion // can't cur = delete(cur, data) cuz it deletes itself
+        cur->right = deleteNode(cur->right, right_min->data); 
         return root;
     }// case B: leaf or 1 child
     Node* next = (cur->left != NULL) ? cur->left : cur->right;
@@ -68,6 +69,30 @@ Node* deleteNode(Node* root, int data){
     return root;
 }
 
-int main(){
+void inorder(Node* root){
+    if(root == NULL) return;
+    inorder(root->left);
+    printf("%d ", root->data);
+    inorder(root->right);
+}
 
+int main(){
+    Node* root = NULL;
+
+    root = insertNode(root, 50);
+    root = insertNode(root, 30);
+    root = insertNode(root, 70);
+    root = insertNode(root, 20);
+    root = insertNode(root, 40);
+
+    printf("Before deletion: ");
+    inorder(root);
+
+    root = deleteNode(root, 30);
+
+    printf("\nAfter deleting 30: ");
+    inorder(root);
+    printf("\n");
+
+    return 0;
 }
