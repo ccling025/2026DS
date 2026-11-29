@@ -1046,314 +1046,235 @@ int main(){
 ## SMMH
 ```c
 #include <stdio.h>
-#include <stdbool.h>
+#include <stdlib.h>
 
 // array
 
-#define MAXN 100000
-
-typedef struct {
-    int heap[MAXN + 2]; // 1-indexed; index 1 is always empty, data lives in [2..last]
-    int last;           // index of the last element (1 means empty)
+typedef struct SMMH {
+    int *data;    // 0 unused, 1 is the empty root, elements at 2..last
+    int last;     // index of the last value (1 means empty)
+    int capacity; // max number of elements
 } SMMH;
 
-static void swap(int *a, int *b) {
-    int tmp = *a;
-    *a = *b;
-    *b = tmp;
-}
+SMMH* createSMMH(int size) {
+    SMMH *h = malloc(sizeof(SMMH));
 
-void smmh_init(SMMH *h) {
+    h->data = calloc(size + 2, sizeof(int));
     h->last = 1;
+    h->capacity = size;
+    return h;
 }
 
-bool smmh_empty(const SMMH *h) {
-    return h->last < 2;
+int getMin(const SMMH *h) {
+    return h->data[2];
 }
 
-int smmh_size(const SMMH *h) {
-    return h->last - 1;
+int getMax(const SMMH *h) {
+    return (h->last == 2) ? h->data[2] : h->data[3];
 }
 
-bool smmh_getMin(const SMMH *h, int *out) {
-    if (h->last < 2) return false;
-    *out = h->heap[2];
-    return true;
+void swap(int *a, int *b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
 }
 
-bool smmh_getMax(const SMMH *h, int *out) {
-    if (h->last < 2) return false;
-    *out = (h->last == 2) ? h->heap[2] : h->heap[3];
-    return true;
-}
+void insert(SMMH *h, int val) {
+    h->last++;
+    int cur = h->last;
+    h->data[cur] = val;
 
-bool smmh_insert(SMMH *h, int val) {
-    if (h->last >= MAXN + 1) return false; // heap is full
-
-    int cur = ++h->last;
-    h->heap[cur] = val;
-
-    // Step 1: Enforce P1 if cur is a right child (odd index >= 3)
-    if (cur % 2 == 1 && h->heap[cur] < h->heap[cur - 1]) {
-        swap(&h->heap[cur], &h->heap[cur - 1]);
-        cur--;
-    }
-
-    // Step 2: Sift up to enforce P2 (grandparent's left child) and P3 (grandparent's right child)
-    while (cur >= 4) {
-        int gp = cur / 4;
-        int gl = 2 * gp;     // left child of grandparent
-        int gr = 2 * gp + 1; // right child of grandparent
-
-        if (h->heap[cur] < h->heap[gl]) {
-            swap(&h->heap[cur], &h->heap[gl]);
-            cur = gl;
-        } else if (h->heap[cur] > h->heap[gr]) {
-            swap(&h->heap[cur], &h->heap[gr]);
-            cur = gr;
-        } else {
-            break;
-        }
-    }
-    return true;
-}
-
-bool smmh_deleteMin(SMMH *h, int *out) {
-    if (h->last < 2) return false;
-    if (out) *out = h->heap[2];
-
-    int x = h->heap[h->last--];
-    if (h->last < 2) return true; // heap is now empty
-
-    int cur = 2; // always an even index (left child)
-    h->heap[cur] = x;
-
-    while (1) {
-        // Enforce P1 with right sibling if it exists
-        if (cur + 1 <= h->last && h->heap[cur] > h->heap[cur + 1]) {
-            swap(&h->heap[cur], &h->heap[cur + 1]);
-        }
-
-        int lc = 2 * cur;     // left child of cur
-        int rc = 2 * cur + 2; // left child of cur's right sibling
-        if (lc > h->last) break;
-
-        int minChild = lc;
-        if (rc <= h->last && h->heap[rc] < h->heap[lc]) {
-            minChild = rc;
-        }
-
-        if (h->heap[cur] > h->heap[minChild]) {
-            swap(&h->heap[cur], &h->heap[minChild]);
-            cur = minChild;
-        } else {
-            break;
-        }
-    }
-    return true;
-}
-
-bool smmh_deleteMax(SMMH *h, int *out) {
-    if (h->last < 2) return false;
-    if (h->last == 2) {
-        if (out) *out = h->heap[2];
-        h->last--;
-        return true;
-    }
-
-    if (out) *out = h->heap[3];
-    int x = h->heap[h->last--];
-    if (h->last == 2) return true; // only index 2 remains
-
-    int cur = 3; // always an odd index (right child)
-    h->heap[cur] = x;
-
-    while (1) {
-        // Enforce P1 with left sibling (always exists since cur >= 3)
-        if (h->heap[cur] < h->heap[cur - 1]) {
-            swap(&h->heap[cur], &h->heap[cur - 1]);
-        }
-
-        int c1 = 2 * cur - 1; // right child of left sibling (cur - 1)
-        int c2 = 2 * cur + 1; // right child of cur
-
-        if (c1 > h->last) {
-            // Left sibling may still have a lone left child at c1 - 1
-            if (c1 - 1 == h->last && h->heap[c1 - 1] > h->heap[cur]) {
-                swap(&h->heap[cur], &h->heap[c1 - 1]);
+    while (cur >= 2) {
+        // Check sibling
+        if (cur % 2 == 1) {
+            if (h->data[cur] < h->data[cur - 1]) {
+                swap(&h->data[cur], &h->data[cur - 1]);
+                cur = cur - 1;
             }
-            break;
+        } else if (cur < h->last && h->data[cur] > h->data[cur + 1]) {
+            swap(&h->data[cur], &h->data[cur + 1]);
+            cur = cur + 1;
         }
 
-        int maxChild = c1;
-        if (c2 <= h->last) {
-            if (h->heap[c2] > h->heap[maxChild]) maxChild = c2;
-        } else if (c2 - 1 == h->last) {
-            if (h->heap[c2 - 1] > h->heap[maxChild]) maxChild = c2 - 1;
-        }
+        // Check grandparent's children
+        if (cur < 4) break;
 
-        if (h->heap[maxChild] > h->heap[cur]) {
-            swap(&h->heap[cur], &h->heap[maxChild]);
-            if (maxChild % 2 == 0) break; // swapped with a lone left child (leaf)
-            cur = maxChild;
+        int gp = cur / 4;
+        int gpl = gp * 2;
+        int gpr = gp * 2 + 1;
+
+        if (h->data[cur] < h->data[gpl]) {
+            swap(&h->data[cur], &h->data[gpl]);
+            cur = gpl;
+        } else if (h->data[cur] > h->data[gpr]) {
+            swap(&h->data[cur], &h->data[gpr]);
+            cur = gpr;
         } else {
             break;
         }
     }
-    return true;
 }
 
-int main(void) {
-    SMMH h;
-    smmh_init(&h);
+int deleteMin(SMMH *h) {
+    int ans = h->data[2];
+    h->data[2] = h->data[h->last--];
+    if (h->last == 1) return ans;
 
-    int vals[] = {40, 10, 80, 2, 60, 4, 30, 12, 6, 8};
-    int n = (int)(sizeof(vals) / sizeof(vals[0]));
-    for (int i = 0; i < n; i++) {
-        smmh_insert(&h, vals[i]);
-    }
-
-    int v;
-    smmh_getMin(&h, &v); printf("Min: %d\n", v); // 2
-    smmh_getMax(&h, &v); printf("Max: %d\n", v); // 80
-
-    printf("Alternating deleteMin / deleteMax:\n");
-    bool popMin = true;
-    while (!smmh_empty(&h)) {
-        if (popMin) {
-            smmh_deleteMin(&h, &v);
-            printf("deleteMin -> %d\n", v);
-        } else {
-            smmh_deleteMax(&h, &v);
-            printf("deleteMax -> %d\n", v);
+    int cur = 2;
+    while (true) {
+        if (cur < h->last && h->data[cur] > h->data[cur + 1]) {
+            swap(&h->data[cur], &h->data[cur + 1]);
         }
-        popMin = !popMin;
+
+        int left1 = 2 * cur;
+        int left2 = 2 * (cur + 1);
+        if (left1 > h->last) break;
+
+        int min = left1;
+        if (left2 <= h->last && h->data[left2] < h->data[min]) {
+            min = left2;
+        }
+
+        if (h->data[cur] > h->data[min]) {
+            swap(&h->data[cur], &h->data[min]);
+            cur = min;
+        } else {
+            break;
+        }
     }
-    return 0;
+    return ans;
 }
 
-// linked list
+int deleteMax(SMMH *h) {
+    if (h->last == 2 || h->last == 3) {
+        return h->data[h->last--];
+    }
+
+    int ans = h->data[3];
+    h->data[3] = h->data[h->last--];
+    int cur = 3;
+
+    while (true) {
+        if (h->data[cur - 1] > h->data[cur]) {
+            swap(&h->data[cur - 1], &h->data[cur]);
+        }
+
+        int right1 = 2 * (cur - 1) + 1;
+        int right2 = 2 * cur + 1;
+        if (right1 > h->last) break;
+
+        int max = right1;
+        if (right2 <= h->last && h->data[right2] > h->data[max]) {
+            max = right2;
+        }
+
+        if (h->data[cur] < h->data[max]) {
+            swap(&h->data[cur], &h->data[max]);
+            cur = max;
+        } else {
+            break;
+        }
+    }
+    return ans;
+}
+``` 
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+
+// node 
 
 typedef struct Node {
-    struct Node *parent;
+    int val;
     struct Node *left;
     struct Node *right;
-    int value;
+    struct Node *parent;
 } Node;
 
 typedef struct SMMH {
-    struct Node *root;
-    int heap_size;
+    Node *root; // Empty dummy root (index 1)
+    int last;   // Index of the last node (1 means empty)
 } SMMH;
 
-static Node *create_node(int value) {
-    Node *node = (Node *)malloc(sizeof(Node));
-    node->value = value;
-    node->parent = NULL;
+void swap(int *a, int *b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+Node* createNode(int val, Node *parent) {
+    Node *node = malloc(sizeof(Node));
+    node->val = val;
     node->left = NULL;
     node->right = NULL;
+    node->parent = parent;
     return node;
 }
 
-static void swap_values(Node *a, Node *b) {
-    int tmp = a->value;
-    a->value = b->value;
-    b->value = tmp;
+// Navigate from root (index 1) to any 1-based index in O(log n)
+Node* findNode(Node *root, int idx) {
+    int mask = 1;
+    while (mask <= idx / 2) {
+        mask <<= 1;
+    }
+    mask >>= 1;
+
+    Node *cur = root;
+    while (mask > 0) {
+        cur = (idx & mask) ? cur->right : cur->left;
+        mask >>= 1;
+    }
+    return cur;
 }
 
-static Node *get_node_by_index(const SMMH *h, int index) {
-    // 1-indexed complete binary tree (root is 1)
-    if (h == NULL || index < 1) return NULL;
-    if (index == 1) return h->root;
-
-    Node *parent = get_node_by_index(h, index >> 1);
-    if (parent == NULL) return NULL;
-    return (index & 1) ? parent->right : parent->left;
+SMMH* createSMMH(void) {
+    SMMH *h = malloc(sizeof(SMMH));
+    h->root = createNode(0, NULL);
+    h->last = 1;
+    return h;
 }
 
-static void append_to_end(SMMH *h, Node *node) {
-    h->heap_size++;
-    int idx = h->heap_size + 1;
-    Node *parent = get_node_by_index(h, idx >> 1);
-    if (idx & 1) // odd -> 1, even -> 0
-        parent->right = node;
-    else
-        parent->left = node;
-    node->parent = parent;
+int getMin(SMMH *h) {
+    return h->root->left->val;
 }
 
-static int remove_from_end(SMMH *h) {
-    int idx = h->heap_size + 1;
-    Node *last = get_node_by_index(h, idx);
-    int val = last->value;
-
-    if (idx & 1)
-        last->parent->right = NULL;
-    else
-        last->parent->left = NULL;
-
-    free(last);
-    h->heap_size--;
-    return val;
+int getMax(SMMH *h) {
+    return (h->last == 2) ? h->root->left->val : h->root->right->val;
 }
 
-void smmh_init(SMMH *h) {
-    h->root = create_node(-1);
-    h->heap_size = 0;
-}
+void insert(SMMH *h, int val) {
+    int newIdx = ++h->last;
+    Node *parent = findNode(h->root, newIdx / 2);
+    Node *cur = createNode(val, parent);
 
-static void free_subtree(Node *node) {
-    if (node == NULL) return;
-    free_subtree(node->left);
-    free_subtree(node->right);
-    free(node);
-}
-
-void smmh_destroy(SMMH *h) {
-    if (h == NULL) return;
-    free_subtree(h->root);
-    h->root = NULL;
-    h->heap_size = 0;
-}
-
-bool smmh_empty(const SMMH *h) {
-    return h->heap_size == 0;
-}
-
-int smmh_size(const SMMH *h) {
-    return h->heap_size;
-}
-
-bool smmh_getMin(const SMMH *h, int *out) {
-    if (h->heap_size == 0) return false;
-    *out = h->root->left->value;
-    return true;
-}
-
-bool smmh_getMax(const SMMH *h, int *out) {
-    if (h->heap_size == 0) return false;
-    *out = (h->heap_size == 1) ? h->root->left->value : h->root->right->value;
-    return true;
-}
-
-void smmh_insert(SMMH *h, int val) {
-    Node *cur = create_node(val);
-    append_to_end(h, cur);
-
-    // Step 1 (P1): If cur is a right child smaller than its left sibling, swap and move left
-    if (cur == cur->parent->right && cur->value < cur->parent->left->value) {
-        swap_values(cur, cur->parent->left);
-        cur = cur->parent->left;
+    if (newIdx % 2 == 0) {
+        parent->left = cur;
+    } else {
+        parent->right = cur;
     }
 
-    // Step 2 (P2 & P3): Sift up against grandparent's left and right children
-    while (cur->parent->parent != NULL) {
+    while (cur->parent != NULL) {
+        // Check sibling
+        if (cur == cur->parent->right) {
+            if (cur->val < cur->parent->left->val) {
+                swap(&cur->val, &cur->parent->left->val);
+                cur = cur->parent->left;
+            }
+        } else if (cur->parent->right && cur->val > cur->parent->right->val) {
+            swap(&cur->val, &cur->parent->right->val);
+            cur = cur->parent->right;
+        }
+
+        // Check grandparent's children
         Node *gp = cur->parent->parent;
-        if (cur->value < gp->left->value) {
-            swap_values(cur, gp->left);
+        if (!gp) break;
+
+        if (cur->val < gp->left->val) {
+            swap(&cur->val, &gp->left->val);
             cur = gp->left;
-        } else if (cur->value > gp->right->value) {
-            swap_values(cur, gp->right);
+        } else if (cur->val > gp->right->val) {
+            swap(&cur->val, &gp->right->val);
             cur = gp->right;
         } else {
             break;
@@ -1361,117 +1282,87 @@ void smmh_insert(SMMH *h, int val) {
     }
 }
 
-bool smmh_deleteMin(SMMH *h, int *out) {
-    if (h->heap_size == 0) return false;
-    if (out) *out = h->root->left->value;
+int popLast(SMMH *h) {
+    Node *lastNode = findNode(h->root, h->last--);
+    int val = lastNode->val;
 
-    int x = remove_from_end(h);
-    if (h->heap_size == 0) return true; // Removed the only element
+    if (lastNode == lastNode->parent->left) {
+        lastNode->parent->left = NULL;
+    } else {
+        lastNode->parent->right = NULL;
+    }
 
-    Node *cur = h->root->left; // Invariant: cur is always a left child
-    cur->value = x;
+    free(lastNode);
+    return val;
+}
 
-    while (1) {
-        // Enforce P1 with right sibling if it exists
-        Node *right_sib = cur->parent->right;
-        if (right_sib != NULL && cur->value > right_sib->value) {
-            swap_values(cur, right_sib);
+int deleteMin(SMMH *h) {
+    int ans = h->root->left->val;
+    int lastVal = popLast(h);
+    if (h->last == 1) return ans;
+
+    Node *cur = h->root->left;
+    cur->val = lastVal;
+
+    while (true) {
+        Node *sib = cur->parent->right;
+        if (sib && cur->val > sib->val) {
+            swap(&cur->val, &sib->val);
         }
 
-        // Compare with left children of cur and its right sibling
-        if (cur->left == NULL) break;
+        Node *left1 = cur->left;
+        Node *left2 = sib ? sib->left : NULL;
+        if (!left1) break;
 
-        Node *min_child = cur->left;
-        if (right_sib != NULL && right_sib->left != NULL &&
-            right_sib->left->value < min_child->value) {
-            min_child = right_sib->left;
+        Node *minChild = left1;
+        if (left2 && left2->val < left1->val) {
+            minChild = left2;
         }
 
-        if (cur->value > min_child->value) {
-            swap_values(cur, min_child);
-            cur = min_child;
+        if (cur->val > minChild->val) {
+            swap(&cur->val, &minChild->val);
+            cur = minChild;
         } else {
             break;
         }
     }
-    return true;
+    return ans;
 }
 
-bool smmh_deleteMax(SMMH *h, int *out) {
-    if (h->heap_size == 0) return false;
-    if (h->heap_size == 1) {
-        if (out) *out = h->root->left->value;
-        remove_from_end(h);
-        return true;
+int deleteMax(SMMH *h) {
+    if (h->last == 2 || h->last == 3) {
+        return popLast(h);
     }
 
-    if (out) *out = h->root->right->value;
-    int x = remove_from_end(h);
-    if (h->heap_size == 1) return true; // Removed root->right; only root->left remains
+    int ans = h->root->right->val;
+    Node *cur = h->root->right;
+    cur->val = popLast(h);
 
-    Node *cur = h->root->right; // Invariant: cur is always a right child
-    cur->value = x;
-
-    while (1) {
-        // Enforce P1 with left sibling (always exists since cur is a right child)
-        Node *left_sib = cur->parent->left;
-        if (cur->value < left_sib->value) {
-            swap_values(cur, left_sib);
+    while (true) {
+        Node *sib = cur->parent->left;
+        if (cur->val < sib->val) {
+            swap(&cur->val, &sib->val);
         }
 
-        // Right children of left_sib and cur, falling back to a lone left child at the bottom
-        Node *c1 = left_sib->right ? left_sib->right : left_sib->left;
-        if (c1 == NULL) break;
+        Node *right1 = sib->right;
+        Node *right2 = cur->right;
+        if (!right1) break;
 
-        Node *c2 = cur->right ? cur->right : cur->left;
-        Node *max_child = c1;
-        if (c2 != NULL && c2->value > max_child->value) {
-            max_child = c2;
+        Node *maxChild = right1;
+        if (right2 && right2->val > right1->val) {
+            maxChild = right2;
         }
 
-        if (max_child->value > cur->value) {
-            swap_values(cur, max_child);
-            // If we swapped into a lone left child (a leaf), no further sift-down is needed
-            if (max_child == max_child->parent->left) break;
-            cur = max_child;
+        if (cur->val < maxChild->val) {
+            swap(&cur->val, &maxChild->val);
+            cur = maxChild;
         } else {
             break;
         }
     }
-    return true;
+    return ans;
 }
-
-int main(void) {
-    SMMH h;
-    smmh_init(&h);
-
-    int vals[] = {40, 10, 80, 2, 60, 4, 30, 12, 6, 8};
-    int n = (int)(sizeof(vals) / sizeof(vals[0]));
-    for (int i = 0; i < n; i++) {
-        smmh_insert(&h, vals[i]);
-    }
-
-    int v;
-    smmh_getMin(&h, &v); printf("Min: %d\n", v); // 2
-    smmh_getMax(&h, &v); printf("Max: %d\n", v); // 80
-
-    printf("Alternating deleteMin / deleteMax:\n");
-    bool popMin = true;
-    while (!smmh_empty(&h)) {
-        if (popMin) {
-            smmh_deleteMin(&h, &v);
-            printf("deleteMin -> %d\n", v);
-        } else {
-            smmh_deleteMax(&h, &v);
-            printf("deleteMax -> %d\n", v);
-        }
-        popMin = !popMin;
-    }
-
-    smmh_destroy(&h);
-    return 0;
-}
-``` 
+```
 
 # practices
 

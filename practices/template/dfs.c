@@ -34,7 +34,6 @@ Graph* createGraph(int n){
 
 void dfs(Graph* g, int start){
     g->visited[start] = true;
-    printf("%d ", start);
 
     Node* temp = g->adj_lists[start];
     while(temp != NULL){
@@ -46,44 +45,5 @@ void dfs(Graph* g, int start){
 }
 
 int main(){
-    Graph* g = createGraph(5);
 
-    // Undirected graph edges
-    Node* node = createNode(1);
-    node->next = g->adj_lists[0];
-    g->adj_lists[0] = node;
-
-    node = createNode(0);
-    node->next = g->adj_lists[1];
-    g->adj_lists[1] = node;
-
-    node = createNode(2);
-    node->next = g->adj_lists[1];
-    g->adj_lists[1] = node;
-
-    node = createNode(1);
-    node->next = g->adj_lists[2];
-    g->adj_lists[2] = node;
-
-    node = createNode(3);
-    node->next = g->adj_lists[2];
-    g->adj_lists[2] = node;
-
-    node = createNode(2);
-    node->next = g->adj_lists[3];
-    g->adj_lists[3] = node;
-
-    node = createNode(4);
-    node->next = g->adj_lists[3];
-    g->adj_lists[3] = node;
-
-    node = createNode(3);
-    node->next = g->adj_lists[4];
-    g->adj_lists[4] = node;
-
-    printf("DFS from vertex 0: ");
-    dfs(g, 0);
-    printf("\n");
-
-    return 0;
 }
