@@ -930,6 +930,12 @@ bool isConnectedList(Graph* g){
 
 #include "disjoint_sets.c"
 
+typedef struct Edge{
+    int src;
+    int dest;
+    int weight;
+} Edge;
+
 int compare(const void* a, const void* b){
     const Edge* edgeA = (const Edge*)a;
     const Edge* edgeB = (const Edge*)b;
